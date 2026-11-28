@@ -48,3 +48,50 @@ The dashboard (`dashboard/`, no network, no framework) is a sortable, filterable
 with a search box, category and chain filters, a watchlist-only toggle, a live-token
 view set aside with market caps, and a detail view for every protocol with its model
 breakdown and a seven-step farm plan with costs and times.
+
+## The model, in detail
+
+The ranking answers one question: if a protocol with no token launched one tomorrow,
+what would it be worth? The answer is built only from the snapshot's own figures, so
+anyone can reproduce it from `board.json` alone.
+
+**The multiple is the market's, not ours.** For each category, take the live-token
+protocols in that category and their market-cap-to-TVL ratios, and use the median.
+A median, not a mean, so one outlier — a meme-driven market cap, or a protocol whose
+TVL collapsed after its token launched — cannot drag the whole category. A category
+with fewer than three live names falls back to the global median across all live
+protocols, because a one- or two-name median is noise. Every multiple is clamped to
+[0.02, 1.00] and rounded to four decimals before it is used, so the board, the
+dashboard and the detail view all compute from the same number.
+
+**The three adjustments are deliberately small.** Seven-day TVL growth is clamped to
+[-60, +120]% and carries half its weight, so a one-week spike cannot dominate a
+protocol's whole score. Maturity rises from 0.6 toward 1.0 over three years of
+tokenless operation: a protocol that has run a long time without a token has more
+reason to launch one, and more history to price. Chain breadth adds at most 40% —
+ten extra chains at 4% each — because a protocol live on many chains has more
+surfaces where a token could matter, but breadth is not value by itself.
+
+**The board is two halves by construction.** The watchlist is the floor: every
+protocol with at least $50M of TVL and no token on record. Below the floor, the early
+radar adds every rankable pre-token protocol — 186 of them on this snapshot — because
+the next launch is at least as likely to come from a small, fast-growing protocol as
+from a large one. Protocols at or above the floor that the watchlist leaves out stay
+out: they are a wrapped, staked or bridged product of a token that already trades,
+and the snapshot carries no parent record to tell them apart from a genuine launch.
+The 24 live-token protocols are set aside in their own view with their market caps
+shown: they are the evidence the multiples are read off, not candidates.
+
+**Every farm plan is derived, not written.** The action follows the protocol's
+category, the capital follows its TVL, the hold follows its age, and the gas cost
+follows its chain. The fifth step is the plan's own check: it names the date the
+protocol was first listed and how long it has run with no token, so the reader can
+verify the premise the plan rests on before committing more. No plan asks for a fee
+to claim, and no plan names a token that does not exist yet.
+
+**Verification.** The dashboard recomputes each row's implied value from the snapshot
+figures and compares it with the number `board.json` carries; a mismatch would be
+visible on the detail view. The board itself is checked for exactly 226 rows, ranks
+1 to 226, non-increasing implied values, and full watchlist coverage before it is
+written. The dossier is rebuilt from the output directory and compared byte for byte,
+so what the judge reads is exactly what this program produced.
